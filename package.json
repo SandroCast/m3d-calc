@@ -1,0 +1,10 @@
+{
+  "name": "m3d-calc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "M3D Calc — Calculadora Mercado3D: de custo e preço para impressão 3D (web/PWA, motor reutilizável no app mobile)",
+  "scripts": {
+    "test": "node --test test/engine.test.js",
+    "start": "npx --yes serve -l 5173 ."
+  }
+}

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>M3D Calc</title>
+<meta name="claude:search" content="M3D Calc, a calculadora Mercado3D: calculadora profissional de custo e preço de venda para impressão 3D. Informe tempo de impressão, gramas de filamento, impressora e mão de obra, ou importe o G-code do fatiador, e veja o custo por peça e o preço para varejo, atacado, lojista, Shopee e Mercado Livre com as taxas embutidas. Tela branca com números grandes, destaque amarelo no custo e cartões por canal de venda; também chamada de precificador ou planilha de precificação 3D.">
+<meta name="theme-color" content="#101418">
+<meta name="application-name" content="M3D Calc">
+<meta name="apple-mobile-web-app-title" content="M3D Calc">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#calcular" aria-label="Início">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 3 28 10v12L16 29 4 22V10z" fill="#ffd84a"/><path d="M16 3 28 10 16 17 4 10z" fill="#fff3b8"/><path d="M16 17v12L4 22V10z" fill="#e0b400"/></svg>
+      <span>M3D Calc</span>
+    </a>
+    <nav class="tabs" aria-label="Seções">
+      <a href="#calcular" data-v="calcular">Calcular</a>
+      <a href="#produtos" data-v="produtos">Produtos</a>
+      <a href="#oficina" data-v="oficina">Minha oficina</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- CALCULAR -->
+  <section id="v-calcular" class="view">
+    <div class="wrap calc">
+      <form id="job" class="form" autocomplete="off">
+        <div class="head">
+          <h1>Quanto cobrar por esta peça</h1>
+          <p class="sub">Preencha o que o fatiador mostra. O resto vem da sua oficina.</p>
+        </div>
+
+        <label class="drop" id="drop">
+          <input type="file" id="gfile" accept=".gcode,.gco,.g,.bgcode,text/plain">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><b>Importar G-code</b> — Bambu Studio, Orca, Prusa ou Cura preenchem tempo e gramas</span>
+        </label>
+        <p class="msg" id="gmsg" role="status"></p>
+
+        <fieldset>
+          <legend>Peça</legend>
+          <div class="grid">
+            <label class="span2">Nome do produto<input id="j-name" placeholder="Ex.: Vaso geométrico 12 cm"></label>
+            <label>Horas<input id="j-hours" type="number" inputmode="decimal" min="0" step="1"></label>
+            <label>Minutos<input id="j-minutes" type="number" inputmode="decimal" min="0" max="59" step="1"></label>
+            <label>Peças por impressão<input id="j-units" type="number" inputmode="numeric" min="1" step="1"></label>
+            <label>Impressora<select id="j-printer"></select></label>
+            <label class="span2">Peso do pacote (g)<input id="j-packageGrams" type="number" inputmode="decimal" min="0" step="1" placeholder="automático: peça + 40 g"><small>define o custo de envio do Mercado Livre</small></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Material</legend>
+          <div id="mats"></div>
+          <div class="grid">
+            <label>Purga / torre (g)<input id="j-purge" type="number" inputmode="decimal" min="0" step="0.1"></label>
+            <div class="addrow"><button type="button" class="ghost" id="addmat">+ Outra cor ou material</button></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Trabalho e acabamento</legend>
+          <div class="grid">
+            <label>Preparação (min)<input id="j-prepMin" type="number" inputmode="decimal" min="0" step="1"><small>fatiar, preparar mesa</small></label>
+            <label>Pós-processo (min)<input id="j-postMin" type="number" inputmode="decimal" min="0" step="1"><small>suporte, lixa, montagem</small></label>
+            <label>Pintura / acabamento (R$/un)<input id="j-finishPerUnit" type="number" inputmode="decimal" min="0" step="0.01"></label>
+            <label>Embalagem (R$/un)<input id="j-packagingPerUnit" type="number" inputmode="decimal" min="0" step="0.01"></label>
+            <label>Peças extras (R$/un)<input id="j-extrasPerUnit" type="number" inputmode="decimal" min="0" step="0.01"><small>ímãs, argolas, LED</small></label>
+            <label>Taxa de falha (%)<input id="j-failurePct" type="number" inputmode="decimal" min="0" max="90" step="1" placeholder="padrão"><small>vazio = padrão da oficina</small></label>
+          </div>
+        </fieldset>
+        <p class="note">Exemplo preenchido para você ver o cálculo. Troque pelos dados da sua peça.</p>
+      </form>
+
+      <aside class="out" id="out" aria-live="polite">
+        <div class="key">
+          <span>Custo por peça</span>
+          <strong id="o-cost">R$ 0,00</strong>
+          <em id="o-meta"></em>
+        </div>
+        <div class="cards" id="o-cards"></div>
+        <div class="detail" id="o-detail"></div>
+        <h2 class="h2">Para onde vai o custo</h2>
+        <div class="bars" id="o-bars"></div>
+        <div class="actions">
+          <button type="button" class="primary" id="save">Salvar produto</button>
+          <button type="button" class="ghost" id="copy">Copiar resumo</button>
+          <button type="button" class="ghost" id="newjob">Nova peça</button>
+        </div>
+      </aside>
+    </div>
+    <div class="sticky" id="sticky">
+      <div><small>Custo</small><b id="s-cost">—</b></div>
+      <div><small>Varejo</small><b id="s-var">—</b></div>
+      <a href="#out" class="primary">Ver preços</a>
+    </div>
+  </section>
+
+  <!-- PRODUTOS -->
+  <section id="v-produtos" class="view" hidden>
+    <div class="wrap">
+      <div class="head row">
+        <h1>Produtos salvos</h1>
+        <label class="search">Buscar<input id="q" type="search" placeholder="Nome do produto"></label>
+      </div>
+      <p class="sub">Os preços são recalculados com as configurações atuais da oficina.</p>
+      <div class="scroll"><table class="list stack" id="plist"></table></div>
+      <div class="empty" id="pempty" hidden>
+        <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><path d="M32 6 56 19v26L32 58 8 45V19z" fill="var(--soft)"/><path d="M32 6 56 19 32 32 8 19z" fill="#ffd84a"/><path d="M32 32v26L8 45V19z" fill="var(--line)"/></svg>
+        <p>Nenhum produto salvo ainda. Calcule uma peça e toque em <b>Salvar produto</b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- OFICINA -->
+  <section id="v-oficina" class="view" hidden>
+    <div class="wrap">
+      <div class="head">
+        <h1>Minha oficina</h1>
+        <p class="sub">Valores usados em todos os cálculos. Ficam salvos neste aparelho.</p>
+      </div>
+      <nav class="scroll jump" aria-label="Seções da oficina">
+        <a href="#oficina" data-j="cf-geral">Geral</a><a href="#oficina" data-j="cf-fixos">Custos fixos</a><a href="#oficina" data-j="cf-imp">Impressoras</a><a href="#oficina" data-j="cf-mat">Materiais</a><a href="#oficina" data-j="cf-canais">Canais</a><a href="#oficina" data-j="cf-mkt">Marketplaces</a>
+      </nav>
+      <div id="cfg"></div>
+      <div class="actions">
+        <button type="button" class="ghost" id="exp">Copiar backup</button>
+        <button type="button" class="ghost" id="imp">Restaurar backup</button>
+        <button type="button" class="danger" id="reset">Voltar ao padrão</button>
+      </div>
+      <div id="impbox" hidden class="impbox">
+        <label>Cole o backup aqui<textarea id="impt" rows="5"></textarea></label>
+        <div class="actions"><button type="button" class="primary" id="impok">Restaurar</button><button type="button" class="ghost" id="impno">Cancelar</button></div>
+      </div>
+      <details class="how">
+        <summary>Como o cálculo funciona</summary>
+        <ol>
+          <li><b>Material</b> = gramas (modelo + suportes + purga) × (1 + perda do material) × preço do kg ÷ 1000.</li>
+          <li><b>Energia</b> = potência média da impressora (W) ÷ 1000 × horas × tarifa (R$/kWh com impostos e bandeira).</li>
+          <li><b>Depreciação</b> = (preço da impressora − valor de revenda) ÷ vida útil em horas × horas.</li>
+          <li><b>Manutenção</b> = R$ por hora (bicos, placa, correias, lubrificação) × horas.</li>
+          <li><b>Custos fixos</b> = soma mensal (aluguel, internet, softwares, DAS do MEI…) ÷ horas de máquina no mês × horas.</li>
+          <li><b>Falhas</b>: os custos de impressão acima são acrescidos de falha ÷ (1 − falha), o que cobre reimpressões.</li>
+          <li><b>Mão de obra</b> = minutos de preparação e pós-processo ÷ 60 × valor da sua hora.</li>
+          <li>Tudo é dividido pelas peças por impressão; acabamento, embalagem e extras somam por peça.</li>
+          <li><b>Preço com margem</b> = custo ÷ (1 − margem − imposto − taxa do cartão). A margem é o lucro sobre o preço de venda.</li>
+          <li><b>Marketplaces</b>: o preço é o menor valor em que, depois da comissão, taxa fixa da faixa, frete e imposto, você recebe o mesmo que na venda direta (ou a margem que você escolher para o canal).</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" hidden><span></span><button type="button" id="undo">Desfazer</button></div>
+
+<script src="engine.js"></script>
+<script src="presets.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
