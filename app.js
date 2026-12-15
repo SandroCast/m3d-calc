@@ -28,6 +28,13 @@
     const out = Object.assign({}, d, s);
     out.channels = Object.assign({}, d.channels, s.channels || {});
     ['printers', 'materials', 'fixedCosts', 'marketplaces'].forEach((k) => { if (!Array.isArray(out[k])) out[k] = d[k]; });
+    // v2: adiciona Creality Hi e Snapmaker U1 no topo, sem apagar o que a pessoa já tem
+    if ((s.version || 1) < 2) {
+      const add = d.printers.filter((p) => P.NEW_PRINTERS.includes(p.id) && !out.printers.some((x) => x.id === p.id));
+      out.printers = add.concat(out.printers);
+      const last = ['a1', 'a1mini', 'kobra3'];
+      out.printers = out.printers.filter((p) => !last.includes(p.id)).concat(last.map((id) => out.printers.find((p) => p.id === id)).filter(Boolean));
+    }
     out.version = P.SETTINGS_VERSION;
     return out;
   }
