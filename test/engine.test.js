@@ -61,3 +61,9 @@ test('G-code: Bambu, Prusa e Cura', () => {
   const c = C.parseGcode(';FLAVOR:Marlin\n;TIME:3600\n;Filament used: 4.5m');
   assert.strictEqual(c.seconds, 3600); assert.ok(c.grams > 13 && c.grams < 14);
 });
+
+test('pagamento da máquina: valor investido ÷ (meses × horas/mês)', () => {
+  const s2 = Object.assign({}, s, { printers: [{ id: 'u1', watts: 0, price: 10000, paybackMonths: 25, hoursMonth: 200, maintPerHour: 0 }], fixedCosts: [] });
+  const p = C.productionCost({ hours: 3, units: 1, printerId: 'u1', materials: [] }, s2);
+  near(p.perUnit.depreciation, 10000 / (25 * 200) * 3, 1e-9);   // R$ 2/h × 3 h
+});

@@ -45,6 +45,16 @@
       const last = ['a1', 'a1mini', 'kobra3'];
       out.printers = out.printers.filter((p) => !last.includes(p.id)).concat(last.map((id) => out.printers.find((p) => p.id === id)).filter(Boolean));
     }
+    // v3: troca vida útil por retorno do investimento (meses para pagar × horas por mês)
+    if ((s.version || 1) < 3) {
+      out.printers = out.printers.map((p) => {
+        const q = Object.assign({}, p);
+        if (q.paybackMonths == null) { q.paybackMonths = 24; q.hoursMonth = 200; }
+        if (q.id === 'u1' && Number(q.price) === 14600) q.price = 10000;
+        delete q.residual; delete q.lifeHours;
+        return q;
+      });
+    }
     out.version = P.SETTINGS_VERSION;
     return out;
   }
@@ -135,7 +145,7 @@
   });
 
   /* ---------- Resultado ---------- */
-  const PARTS = [['material', 'Material'], ['labor', 'Mão de obra'], ['depreciation', 'Depreciação'], ['overhead', 'Custos fixos'], ['failure', 'Falhas'], ['maintenance', 'Manutenção'], ['energy', 'Energia'], ['finishing', 'Acabamento'], ['packaging', 'Embalagem'], ['extras', 'Peças extras']];
+  const PARTS = [['material', 'Material'], ['labor', 'Mão de obra'], ['depreciation', 'Pagamento da máquina'], ['overhead', 'Custos fixos'], ['failure', 'Falhas'], ['maintenance', 'Manutenção'], ['energy', 'Energia'], ['finishing', 'Acabamento'], ['packaging', 'Embalagem'], ['extras', 'Peças extras']];
 
   function update() {
     persist();
@@ -307,8 +317,8 @@
       <div class="g3">${inp('machineHoursMonth', 'Horas de impressão por mês', { help: 'soma de todas as impressoras' })}</div>
       ${table('fixedCosts', [['name', 'Despesa', 'text'], ['value', 'R$ por mês']], '+ Despesa')}
     </div>
-    <div class="sec" id="cf-imp"><h2>Impressoras</h2><p>Potência média real durante a impressão (não a da fonte). Valor residual é quanto você revenderia a máquina no fim da vida útil.</p>
-      ${table('printers', [['name', 'Nome', 'text'], ['watts', 'Potência média (W)'], ['price', 'Preço (R$)'], ['residual', 'Valor residual (R$)'], ['lifeHours', 'Vida útil (h)'], ['maintPerHour', 'Manutenção (R$/h)']], '+ Impressora')}
+    <div class="sec" id="cf-imp"><h2>Impressoras</h2><p>Potência média real durante a impressão (não a da fonte). A máquina entra no custo como um pagamento: o valor investido dividido pelas horas que ela imprime até se pagar (meses × horas por mês).</p>
+      ${table('printers', [['name', 'Nome', 'text'], ['watts', 'Potência média (W)'], ['price', 'Valor investido (R$)'], ['paybackMonths', 'Pagar em (meses)'], ['hoursMonth', 'Horas de uso por mês'], ['maintPerHour', 'Manutenção (R$/h)']], '+ Impressora')}
     </div>
     <div class="sec" id="cf-mat"><h2>Materiais</h2><p>Preço pago pelo rolo de 1 kg, com frete. A perda cobre pontas, troca de cor e testes.</p>
       ${table('materials', [['name', 'Material', 'text'], ['pricePerKg', 'R$ por kg'], ['wastePct', 'Perda (%)']], '+ Material')}
@@ -361,7 +371,7 @@
     const a = e.target.closest('[data-addrow]'), r = e.target.closest('[data-rmrow]');
     if (a) {
       const arr = a.dataset.addrow;
-      const row = { printers: { id: uid(), name: 'Nova impressora', watts: 100, price: 2000, residual: 400, lifeHours: 5000, maintPerHour: 0.3 }, materials: { id: uid(), name: 'Novo material', pricePerKg: 100, wastePct: 5 }, fixedCosts: { name: 'Nova despesa', value: 0 } }[arr];
+      const row = { printers: { id: uid(), name: 'Nova impressora', watts: 100, price: 2000, paybackMonths: 24, hoursMonth: 200, maintPerHour: 0.3 }, materials: { id: uid(), name: 'Novo material', pricePerKg: 100, wastePct: 5 }, fixedCosts: { name: 'Nova despesa', value: 0 } }[arr];
       get(arr).push(row); persist(); renderCfg(); fillJob();
       $(`#${fid(`${arr}.${get(arr).length - 1}.name`)}`)?.focus();
     }
@@ -424,6 +434,7 @@
     },
   };
 
+  Store.save(S); // grava já convertido para a versão atual das configurações
   fillJob();
   route();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {

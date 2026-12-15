@@ -8,22 +8,23 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const SETTINGS_VERSION = 2;
+  const SETTINGS_VERSION = 3;
 
-  // Potência média medida em PLA (não a da fonte). Preços aproximados no Brasil, dez/2026.
+  // Potência média medida em PLA (não a da fonte). Preço = valor investido (aprox. no Brasil, dez/2026).
+  // A máquina se paga em paybackMonths meses, imprimindo hoursMonth horas por mês.
   const printers = [
     // Impressoras da oficina. Potência média estimada (fabricante só publica o máximo de 1150 W em 220 V).
-    { id: 'crhi', name: 'Creality Hi Combo', watts: 120, price: 3355, residual: 700, lifeHours: 5000, maintPerHour: 0.4 },
-    { id: 'u1', name: 'Snapmaker U1', watts: 140, price: 14600, residual: 4000, lifeHours: 7000, maintPerHour: 0.5 },
-    { id: 'p1s', name: 'Bambu Lab P1S', watts: 105, price: 6500, residual: 1500, lifeHours: 6000, maintPerHour: 0.4 },
-    { id: 'x1c', name: 'Bambu Lab X1 Carbon', watts: 105, price: 11000, residual: 2500, lifeHours: 7000, maintPerHour: 0.45 },
-    { id: 'k1', name: 'Creality K1 / K1C', watts: 100, price: 3800, residual: 800, lifeHours: 5000, maintPerHour: 0.4 },
-    { id: 'ender3v3', name: 'Creality Ender-3 V3 SE / KE', watts: 115, price: 1600, residual: 300, lifeHours: 3000, maintPerHour: 0.4 },
-    { id: 'mk4', name: 'Prusa MK4S', watts: 95, price: 7000, residual: 2000, lifeHours: 8000, maintPerHour: 0.4 },
-    { id: 'resina', name: 'Resina (Saturn / Mars)', watts: 70, price: 2500, residual: 300, lifeHours: 2000, maintPerHour: 1.25 },
-    { id: 'a1', name: 'Bambu Lab A1', watts: 105, price: 3500, residual: 800, lifeHours: 5000, maintPerHour: 0.4 },
-    { id: 'a1mini', name: 'Bambu Lab A1 mini', watts: 80, price: 2100, residual: 500, lifeHours: 5000, maintPerHour: 0.4 },
-    { id: 'kobra3', name: 'Anycubic Kobra 3', watts: 140, price: 3000, residual: 600, lifeHours: 4000, maintPerHour: 0.4 },
+    { id: 'crhi', name: 'Creality Hi Combo', watts: 120, price: 3355, paybackMonths: 24, hoursMonth: 200, maintPerHour: 0.4 },
+    { id: 'u1', name: 'Snapmaker U1', watts: 140, price: 10000, paybackMonths: 24, hoursMonth: 200, maintPerHour: 0.5 },
+    { id: 'p1s', name: 'Bambu Lab P1S', watts: 105, price: 6500, paybackMonths: 24, hoursMonth: 200, maintPerHour: 0.4 },
+    { id: 'x1c', name: 'Bambu Lab X1 Carbon', watts: 105, price: 11000, paybackMonths: 24, hoursMonth: 200, maintPerHour: 0.45 },
+    { id: 'k1', name: 'Creality K1 / K1C', watts: 100, price: 3800, paybackMonths: 24, hoursMonth: 200, maintPerHour: 0.4 },
+    { id: 'ender3v3', name: 'Creality Ender-3 V3 SE / KE', watts: 115, price: 1600, paybackMonths: 24, hoursMonth: 200, maintPerHour: 0.4 },
+    { id: 'mk4', name: 'Prusa MK4S', watts: 95, price: 7000, paybackMonths: 24, hoursMonth: 200, maintPerHour: 0.4 },
+    { id: 'resina', name: 'Resina (Saturn / Mars)', watts: 70, price: 2500, paybackMonths: 24, hoursMonth: 200, maintPerHour: 1.25 },
+    { id: 'a1', name: 'Bambu Lab A1', watts: 105, price: 3500, paybackMonths: 24, hoursMonth: 200, maintPerHour: 0.4 },
+    { id: 'a1mini', name: 'Bambu Lab A1 mini', watts: 80, price: 2100, paybackMonths: 24, hoursMonth: 200, maintPerHour: 0.4 },
+    { id: 'kobra3', name: 'Anycubic Kobra 3', watts: 140, price: 3000, paybackMonths: 24, hoursMonth: 200, maintPerHour: 0.4 },
   ];
 
   // Preço médio pago por kg (com frete). Perda: pontas, trocas, testes.

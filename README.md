@@ -22,7 +22,7 @@ npm test       # testes do motor (node --test)
 ## Como o custo é calculado (por peça)
 - Material = g × (1 + perda) × R$/kg ÷ 1000 (purga/torre somada ao 1º material)
 - Energia = W médio ÷ 1000 × horas × R$/kWh
-- Depreciação = (preço − residual) ÷ vida útil (h) × horas
+- Pagamento da máquina = valor investido ÷ (meses para pagar × horas de uso por mês) × horas
 - Manutenção = R$/h × horas
 - Custos fixos = soma mensal ÷ horas de máquina no mês × horas
 - Falhas = (soma acima) × f ÷ (1 − f) — não incide sobre mão de obra

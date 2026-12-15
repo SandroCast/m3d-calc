@@ -46,9 +46,17 @@
     const kwh = (num(printer.watts) / 1000) * hours;
     const energy = kwh * num(s.energyTariff);
 
-    // Depreciação: (preço da impressora − valor residual) / vida útil em horas
-    const life = Math.max(1, num(printer.lifeHours, 1));
-    const depreciation = ((num(printer.price) - num(printer.residual)) / life) * hours;
+    // Pagamento da máquina (retorno do investimento): valor investido dividido pelas
+    // horas de impressão até quitar = meses para pagar × horas de uso por mês.
+    // Impressoras antigas, sem esses campos, usam a depreciação por vida útil.
+    let depreciation;
+    if (printer.paybackMonths != null && printer.paybackMonths !== '') {
+      const payHours = Math.max(1, num(printer.paybackMonths, 1) * num(printer.hoursMonth, 1));
+      depreciation = (num(printer.price) / payHours) * hours;
+    } else {
+      const life = Math.max(1, num(printer.lifeHours, 1));
+      depreciation = ((num(printer.price) - num(printer.residual)) / life) * hours;
+    }
 
     // Manutenção: bicos, placas, correias etc. (R$/hora de impressão)
     const maintenance = num(printer.maintPerHour) * hours;
