@@ -212,7 +212,7 @@
     undoFn = undo || null;
     $('#undo').hidden = !undo;
     t.hidden = false;
-    clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 5000);
+    clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), msg.length > 70 ? 9000 : 5000);
   }
   $('#undo').addEventListener('click', () => { if (undoFn) undoFn(); undoFn = null; $('#toast').hidden = true; });
 
@@ -389,7 +389,7 @@
     toast('Configurações restauradas', () => { S.settings = prev; persist(); renderCfg(); fillJob(); });
   });
   $('#exp').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(JSON.stringify({ settings: S.settings, products: S.products })); toast('Backup copiado. Guarde em um lugar seguro.'); }
+    try { await navigator.clipboard.writeText(JSON.stringify({ settings: S.settings, products: S.products })); toast('Backup copiado como texto! Cole (Ctrl+V, ou toque e segure › Colar) num bloco de notas, e-mail ou WhatsApp para guardar.'); }
     catch (e) { toast('Não foi possível copiar neste navegador'); }
   });
   $('#imp').addEventListener('click', () => { $('#impbox').hidden = false; $('#impt').focus(); });
