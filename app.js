@@ -419,6 +419,17 @@
   }
   window.addEventListener('hashchange', route);
 
+  // Botão "voltar ao topo" nas páginas longas (Minha oficina e Produtos)
+  const top = $('#totop');
+  const showTop = () => { top.hidden = !(window.scrollY > 500 && ($('#v-calcular').hidden)); };
+  window.addEventListener('scroll', showTop, { passive: true });
+  window.addEventListener('hashchange', showTop);
+  top.addEventListener('click', () => {
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+    $('.tabs a[aria-current]')?.focus({ preventScroll: true });
+  });
+
   // Ponte para cloud.js (e, no futuro, para o app mobile).
   window.M3DApp = {
     state: () => S,
