@@ -131,7 +131,7 @@ async function start() {
       await batch.commit();
       status('Sincronizado com a sua conta');
     } catch (e) {
-      status('Sem conexão: as mudanças ficam no aparelho e sobem quando voltar.');
+      status(e && e.code === 'permission-denied' ? 'Sem permissão para salvar na nuvem.' : 'Sem conexão: as mudanças ficam no aparelho e sobem quando voltar.');
     }
   }
   A.onChange(() => { if (!uid) return; clearTimeout(timer); timer = setTimeout(push, 1200); });
@@ -140,7 +140,11 @@ async function start() {
     unsub.forEach((f) => f()); unsub = []; synced = new Map();
     uid = user ? user.uid : null;
     render(user);
-    if (user) firstSync().catch(() => { busy = false; status('Não foi possível sincronizar agora.'); });
+    if (user) firstSync().catch((e) => {
+      busy = false;
+      const msg = 'Não foi possível sincronizar (' + String((e && e.code) || e).replace('firestore/', '') + '). Recarregue a página.';
+      status(msg); A.toast(msg);
+    });
     else status('Entre com Google para ver seus produtos em qualquer aparelho.');
   });
 }
