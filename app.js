@@ -19,6 +19,7 @@
     settings: saved && saved.settings ? migrate(saved.settings) : P.defaults(),
     job: saved && saved.job ? saved.job : P.sampleJob(),
     products: saved && Array.isArray(saved.products) ? saved.products : [],
+    settingsAt: (saved && saved.settingsAt) || 0,
   };
   let selected = 'varejo';
   let undoFn = null;
@@ -38,7 +39,17 @@
     out.version = P.SETTINGS_VERSION;
     return out;
   }
-  const persist = () => Store.save(S);
+  // Salva no aparelho e avisa a sincronização (cloud.js) quando produtos ou configurações mudam.
+  const listeners = [];
+  let lastSettings = JSON.stringify(S.settings), lastProducts = JSON.stringify(S.products);
+  const persist = () => {
+    const ss = JSON.stringify(S.settings), ps = JSON.stringify(S.products);
+    const changed = ss !== lastSettings || ps !== lastProducts;
+    if (ss !== lastSettings) S.settingsAt = Date.now();
+    lastSettings = ss; lastProducts = ps;
+    Store.save(S);
+    if (changed) listeners.forEach((f) => f());
+  };
 
   /* ---------- Cálculo ---------- */
   function engineSettings(job) {
@@ -387,6 +398,21 @@
     if (VIEWS.includes(h)) window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
+
+  // Ponte para cloud.js (e, no futuro, para o app mobile).
+  window.M3DApp = {
+    state: () => S,
+    toast: (m) => toast(m),
+    onChange: (f) => listeners.push(f),
+    apply(d) {
+      if (d.settings) { S.settings = migrate(d.settings); S.settingsAt = d.settingsAt || Date.now(); }
+      if (d.products) S.products = d.products;
+      lastSettings = JSON.stringify(S.settings); lastProducts = JSON.stringify(S.products);
+      Store.save(S);
+      fillJob(); update(); renderProducts();
+      if (!$('#v-oficina').hidden && !$('#cfg').contains(document.activeElement)) renderCfg();
+    },
+  };
 
   fillJob();
   route();

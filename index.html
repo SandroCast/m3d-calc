@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>M3D Calc</title>
-<meta name="claude:search" content="M3D Calc, a calculadora Mercado3D: calculadora profissional de custo e preço de venda para impressão 3D. Informe tempo de impressão, gramas de filamento, impressora e mão de obra, ou importe o G-code do fatiador, e veja o custo por peça e o preço para varejo, atacado, lojista, Shopee e Mercado Livre com as taxas embutidas. Tela branca com números grandes, destaque amarelo no custo e cartões por canal de venda; também chamada de precificador ou planilha de precificação 3D.">
+<meta name="claude:search" content="M3D Calc, a calculadora Mercado3D: calculadora profissional de custo e preço de venda para impressão 3D. Informe tempo de impressão, gramas de filamento, impressora e mão de obra, ou importe o G-code do fatiador, e veja o custo por peça e o preço para varejo, atacado, lojista, Shopee e Mercado Livre com as taxas embutidas. Entre com Google para sincronizar produtos entre aparelhos. Tela branca com números grandes, destaque amarelo no custo e cartões por canal de venda; também chamada de precificador ou planilha de precificação 3D.">
 <meta name="theme-color" content="#101418">
 <meta name="application-name" content="M3D Calc">
 <meta name="apple-mobile-web-app-title" content="M3D Calc">
@@ -26,6 +26,7 @@
       <a href="#produtos" data-v="produtos">Produtos</a>
       <a href="#oficina" data-v="oficina">Minha oficina</a>
     </nav>
+    <div id="acct" class="acctbox" hidden></div>
   </div>
 </header>
 
@@ -127,6 +128,7 @@
       <div class="head">
         <h1>Minha oficina</h1>
         <p class="sub">Valores usados em todos os cálculos. Ficam salvos neste aparelho.</p>
+        <p class="sync" id="syncmsg" role="status"></p>
       </div>
       <nav class="scroll jump" aria-label="Seções da oficina">
         <a href="#oficina" data-j="cf-geral">Geral</a><a href="#oficina" data-j="cf-fixos">Custos fixos</a><a href="#oficina" data-j="cf-imp">Impressoras</a><a href="#oficina" data-j="cf-mat">Materiais</a><a href="#oficina" data-j="cf-canais">Canais</a><a href="#oficina" data-j="cf-mkt">Marketplaces</a>
@@ -165,5 +167,6 @@
 <script src="engine.js"></script>
 <script src="presets.js"></script>
 <script src="app.js"></script>
+<script type="module" src="cloud.js"></script>
 </body>
 </html>

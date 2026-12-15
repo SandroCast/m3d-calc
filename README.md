@@ -53,3 +53,15 @@ impostos → ~R$ 1,05 com impostos, DAS MEI 2026 R$ 82,05, manutenção ~R$ 0,40
 - App: Expo + React Native reaproveitando `engine.js` e `presets.js`.
 - Login e sincronização (Supabase/Firebase) para usar em vários aparelhos.
 - Leitura de `.3mf` (Bambu) com JSZip; orçamento em PDF; Amazon/Magalu/Elo7; Simples Nacional por faixa (RBT12).
+
+## Login e sincronização (Firebase)
+- Projeto Firebase: `m3d-calc` (plano gratuito Spark). Site: https://m3d-calc.web.app
+- `cloud.js`: login com Google e Firestore. Sem login, tudo fica só no aparelho, como antes.
+- Dados: `users/{uid}` guarda as configurações da oficina; `users/{uid}/products/{id}` guarda os produtos.
+- `firestore.rules`: cada pessoa só lê e escreve os próprios dados; todo o resto é bloqueado.
+- A chave `apiKey` em `cloud.js` é pública por design do Firebase; quem protege os dados são as regras.
+
+Publicar (precisa do Firebase CLI e de login na conta dona do projeto):
+```bash
+npx firebase-tools deploy --only hosting,firestore
+```

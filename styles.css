@@ -131,3 +131,9 @@ table.list{width:100%;border-collapse:collapse;font-size:15px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.list .act{justify-content:flex-start}}
 @media (prefers-reduced-motion:no-preference){.br .t span{transition:width .25s}}
 .ed td:first-child input[type=text]{min-width:190px}
+.acctbox{display:flex}
+.acct{background:transparent;color:inherit;border-color:color-mix(in srgb,var(--bg) 40%,transparent);min-height:40px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.acct.on{border-color:var(--y);color:var(--y)}
+.sync{margin:6px 0 0;font-size:14px;font-weight:600}
+.sync:empty{display:none}
+@media (max-width:900px){.acctbox{margin-left:auto;order:1}.tabs{order:2}.bar{row-gap:0}}
