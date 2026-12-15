@@ -5,6 +5,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px}
+.scroll{overflow-x:auto;max-width:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
@@ -88,7 +89,7 @@ table.list{width:100%;border-collapse:collapse;font-size:15px}
 .empty{text-align:center;padding:48px 16px;color:var(--mute)}
 
 /* oficina */
-.jump{display:flex;gap:8px;padding-bottom:6px;margin-bottom:8px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px;margin-bottom:8px}
 .jump a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;padding:10px 14px;border:1.5px solid var(--line);border-radius:999px;min-height:44px;display:flex;align-items:center}
 .sec{border-top:1.5px solid var(--line);padding:22px 0 10px}
 .sec h2{margin:0 0 4px;font-size:22px;font-weight:800}
@@ -152,4 +153,17 @@ table.list{width:100%;border-collapse:collapse;font-size:15px}
   #plist td:last-child{grid-column:1/-1}
   #plist .act{justify-content:flex-start}
   #plist .act .ghost{flex:1}
+}
+
+/* Minha oficina no celular: cada linha das tabelas vira um cartão, sem rolagem lateral */
+@media (max-width:600px){
+  .ed thead{display:none}
+  .ed,.ed tbody{display:block;width:100%}
+  .ed tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;padding:14px;margin-bottom:10px;border:1.5px solid var(--line);border-radius:14px;position:relative}
+  .ed td{display:flex;flex-direction:column;gap:4px;padding:0}
+  .ed td::before{content:attr(data-l);font-size:13px;font-weight:600;color:var(--mute)}
+  .ed td:first-child{grid-column:1/-1;padding-right:54px}
+  .ed td:first-child input[type=text]{min-width:0;font-weight:700}
+  .ed td.r{position:absolute;top:10px;right:10px;width:auto}
+  .ed td.r::before{content:none}
 }
