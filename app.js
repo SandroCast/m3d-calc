@@ -17,11 +17,20 @@
   const saved = Store.load();
   const S = {
     settings: saved && saved.settings ? migrate(saved.settings) : P.defaults(),
-    job: saved && saved.job ? saved.job : P.sampleJob(),
+    job: null,
     products: saved && Array.isArray(saved.products) ? saved.products : [],
     settingsAt: (saved && saved.settingsAt) || 0,
   };
   let selected = 'varejo';
+  // Toda vez que a página abre, os dados da peça vêm vazios. Impressora, filamento,
+  // preparo, pós-processo, embalagem e taxa de falha continuam como da última vez.
+  S.job = (() => {
+    const j = P.blankJob(S.settings), last = saved && saved.job;
+    if (!last) return j;
+    ['printerId', 'prepMin', 'postMin', 'packagingPerUnit', 'failurePct'].forEach((k) => { if (last[k] != null) j[k] = last[k]; });
+    if (last.materials && last.materials[0]) j.materials[0].materialId = last.materials[0].materialId;
+    return j;
+  })();
   let undoFn = null;
 
   function migrate(s) {
@@ -134,7 +143,7 @@
     const p = r.production;
     $('#o-cost').textContent = brl(r.cost);
     const h = Math.floor(p.hours), m = Math.round((p.hours - h) * 60);
-    $('#o-meta').textContent = `${h} h ${m} min · ${p.grams.toFixed(0)} g · ${p.kwh.toFixed(2).replace('.', ',')} kWh` + (p.units > 1 ? ` · ${p.units} peças por impressão` : '');
+    $('#o-meta').textContent = !(p.hours > 0 || p.grams > 0) ? 'Preencha o tempo e as gramas, ou importe o G-code.' : `${h} h ${m} min · ${p.grams.toFixed(0)} g · ${p.kwh.toFixed(2).replace('.', ',')} kWh` + (p.units > 1 ? ` · ${p.units} peças por impressão` : '');
 
     if (!r.channels.some((c) => c.id === selected)) selected = 'varejo';
     $('#o-cards').innerHTML = r.channels.map((c) => {
