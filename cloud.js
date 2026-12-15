@@ -13,6 +13,8 @@ const config = {
 };
 
 const ui = document.getElementById('acct');
+// Navegadores dentro de outros apps (Instagram, Facebook, WhatsApp, Claude…) bloqueiam o login do Google.
+const inApp = /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|WebView|Claude/i.test(navigator.userAgent);
 const A = window.M3DApp;
 
 async function start() {
@@ -50,10 +52,15 @@ async function start() {
       ui.innerHTML = '<button type="button" class="acct">Entrar com Google</button>';
       ui.firstChild.onclick = async () => {
         const p = new fb.GoogleAuthProvider();
+        p.setCustomParameters({ prompt: 'select_account' }); // sempre mostra a escolha de conta
         try { await fb.signInWithPopup(auth, p); }
         catch (e) {
-          if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) fb.signInWithRedirect(auth, p);
-          else if (e && e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') A.toast('Não foi possível entrar. Tente de novo.');
+          const code = (e && e.code) || '';
+          if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+          if (inApp) A.toast('Abra m3d-calc.web.app no Chrome ou no Safari para entrar.');
+          else if (code === 'auth/popup-blocked') A.toast('O navegador bloqueou a janela de login. Permita pop-ups para este site.');
+          else if (code === 'auth/network-request-failed') A.toast('Sem conexão. Tente de novo.');
+          else A.toast('Não foi possível entrar (' + code.replace('auth/', '') + ').');
         }
       };
     }
