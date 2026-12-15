@@ -384,9 +384,16 @@
   });
   $$('.jump a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); document.getElementById(a.dataset.j)?.scrollIntoView({ block: 'start' }); }));
 
-  $('#reset').addEventListener('click', () => {
+  // Voltar ao padrão pede confirmação numa janela antes de apagar as configurações.
+  const dlg = $('#resetdlg');
+  $('#reset').addEventListener('click', () => { dlg.showModal(); $('#rd-no').focus(); });
+  $('#rd-no').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // toque fora fecha
+  $('#rd-ok').addEventListener('click', () => {
+    dlg.close();
     const prev = S.settings; S.settings = P.defaults(); persist(); renderCfg(); fillJob();
-    toast('Configurações restauradas', () => { S.settings = prev; persist(); renderCfg(); fillJob(); });
+    toast('Configurações voltaram ao padrão', () => { S.settings = prev; persist(); renderCfg(); fillJob(); });
+    $('#reset').focus();
   });
   $('#exp').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(JSON.stringify({ settings: S.settings, products: S.products })); toast('Backup copiado como texto! Cole (Ctrl+V, ou toque e segure › Colar) num bloco de notas, e-mail ou WhatsApp para guardar.'); }

@@ -162,6 +162,23 @@
 </main>
 
 <button type="button" class="totop" id="totop" aria-label="Voltar ao topo" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<dialog id="resetdlg" class="dlg" aria-labelledby="rd-t">
+  <h2 id="rd-t">Voltar tudo ao padrão?</h2>
+  <p>Isso <b>apaga todas as suas configurações da Minha oficina</b> e coloca de volta os valores originais da calculadora:</p>
+  <ul>
+    <li>tarifa de energia, valor da sua hora, taxa de falha e impostos</li>
+    <li>custos fixos mensais</li>
+    <li>impressoras (valor investido, meses, horas, potência)</li>
+    <li>materiais e preços do filamento</li>
+    <li>margens de varejo, atacado e lojista</li>
+    <li>taxas da Shopee e do Mercado Livre</li>
+  </ul>
+  <p>Seus <b>produtos salvos continuam</b>. Se você estiver logado, a mudança vale também nos outros aparelhos.</p>
+  <div class="actions">
+    <button type="button" class="danger solid" id="rd-ok">Sim, apagar e voltar ao padrão</button>
+    <button type="button" class="ghost" id="rd-no">Cancelar</button>
+  </div>
+</dialog>
 <div class="toast" id="toast" role="status" hidden><span></span><button type="button" id="undo">Desfazer</button></div>
 
 <script src="engine.js"></script>
