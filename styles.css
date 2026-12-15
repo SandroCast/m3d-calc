@@ -121,7 +121,7 @@ table.list{width:100%;border-collapse:collapse;font-size:15px}
   .sticky div{display:grid;line-height:1.15}.sticky small{opacity:.7;font-size:13px}.sticky b{font-size:19px;font-variant-numeric:tabular-nums}
   .sticky .primary{margin-left:auto;background:var(--y);color:var(--yink);border-color:var(--y)}
   body{padding-bottom:80px}
-  .tabs{margin-left:0;width:100%}
+  .tabs{margin-left:-12px;margin-right:-12px;flex:none;width:calc(100% + 24px);justify-content:space-between}
   .bar{padding-top:4px}
 }
 @media (max-width:420px){
@@ -137,3 +137,19 @@ table.list{width:100%;border-collapse:collapse;font-size:15px}
 .sync{margin:6px 0 0;font-size:14px;font-weight:600}
 .sync:empty{display:none}
 @media (max-width:900px){.acctbox{margin-left:auto;order:1}.tabs{order:2}.bar{row-gap:0}}
+
+/* Produtos no celular: um cartão por produto, preços em grade */
+@media (max-width:600px){
+  #plist thead{display:none}
+  #plist,#plist tbody{display:block}
+  #plist tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;padding:16px 0;border-bottom:1.5px solid var(--line)}
+  #plist td{display:grid;padding:0;border:0;font-size:16px;font-weight:700}
+  #plist td::before{content:attr(data-l);font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #plist td.nm{grid-column:1/-1;font-size:18px;font-weight:800}
+  #plist td.nm::before,#plist td:last-child::before{content:none}
+  #plist td.cost{background:var(--y);color:var(--yink);border-radius:10px;padding:6px 8px;margin-top:-6px}
+  #plist td.cost::before{color:inherit;opacity:.8}
+  #plist td:last-child{grid-column:1/-1}
+  #plist .act{justify-content:flex-start}
+  #plist .act .ghost{flex:1}
+}

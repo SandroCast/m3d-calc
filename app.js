@@ -265,7 +265,8 @@
     $('#plist').innerHTML = `<thead><tr><th>Produto</th><th>Custo</th><th>Varejo</th><th>Atacado</th><th>Lojista</th>${mps.map((m) => `<th>${esc(m.name)}</th>`).join('')}<th></th></tr></thead><tbody>` +
       list.map((p) => {
         const r = compute(p.job); const by = Object.fromEntries(r.channels.map((c) => [c.id, c.price]));
-        return `<tr><td class="nm">${esc(p.name)}</td><td>${brl(r.cost)}</td><td>${brl(by.varejo)}</td><td>${brl(by.atacado)}</td><td>${brl(by.lojista)}</td>${mps.map((m) => `<td>${brl(by[m.id])}</td>`).join('')}
+        const cell = (l, v, c = '') => `<td data-l="${esc(l)}"${c ? ` class="${c}"` : ''}>${brl(v)}</td>`;
+        return `<tr><td class="nm">${esc(p.name)}</td>${cell('Custo', r.cost, 'cost')}${cell('Varejo', by.varejo)}${cell('Atacado', by.atacado)}${cell('Lojista', by.lojista)}${mps.map((m) => cell(m.name, by[m.id])).join('')}
         <td><div class="act"><button type="button" class="ghost" data-open="${esc(p.id)}">Abrir</button><button type="button" class="icon" data-del="${esc(p.id)}" aria-label="Excluir ${esc(p.name)}">✕</button></div></td></tr>`;
       }).join('') + '</tbody>';
   }
