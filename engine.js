@@ -79,7 +79,7 @@
     perUnit.finishing = num(job.finishPerUnit);
     perUnit.packaging = num(job.packagingPerUnit);
     perUnit.extras = num(job.extrasPerUnit);
-    // "Preço de custo" (família e amigos): só filamento e energia, sem lucro.
+    // "Preço de custo": só filamento e energia, sem lucro.
     if (job.materialOnly) Object.keys(perUnit).forEach((k) => { if (k !== 'material' && k !== 'energy') perUnit[k] = 0; });
     const total = Object.values(perUnit).reduce((a, b) => a + b, 0);
 
