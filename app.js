@@ -123,6 +123,7 @@
   function fillJob() {
     fillPrinters();
     FIELDS.forEach((k) => { const el = $('#' + idOf(k)); if (el) el.value = S.job[k] ?? ''; });
+    $('#j-materialOnly').checked = !!S.job.materialOnly;
     if (!S.settings.printers.some((p) => p.id === S.job.printerId)) S.job.printerId = S.settings.printers[0]?.id || '';
     $('#j-printer').value = S.job.printerId;
     renderMats();
@@ -131,6 +132,7 @@
   $('#job').addEventListener('input', (e) => {
     const t = e.target, row = t.closest('.mat');
     if (row) S.job.materials[+row.dataset.i][t.dataset.f] = t.value;
+    else if (t.id === 'j-materialOnly') S.job.materialOnly = t.checked;
     else { const k = FIELDS.find((f) => idOf(f) === t.id); if (k) S.job[k] = t.value; }
     update();
   });
@@ -152,6 +154,12 @@
     const r = compute(S.job);
     const p = r.production;
     $('#o-cost').textContent = brl(r.cost);
+    const mo = !!S.job.materialOnly;
+    $('#o-label').textContent = mo ? 'Cobrar por peça (material + energia)' : 'Custo por peça';
+    $('.key').classList.toggle('mo', mo);
+    ['#o-cards', '#o-detail'].forEach((q) => { $(q).hidden = mo; });
+    $('#o-mohint').hidden = !mo;
+    $('#s-varl').textContent = mo ? 'Cobrar' : 'Varejo';
     const h = Math.floor(p.hours), m = Math.round((p.hours - h) * 60);
     $('#o-meta').textContent = !(p.hours > 0 || p.grams > 0) ? 'Preencha o tempo e as gramas, ou importe o G-code.' : `${h} h ${m} min · ${p.grams.toFixed(0)} g · ${p.kwh.toFixed(2).replace('.', ',')} kWh` + (p.units > 1 ? ` · ${p.units} peças por impressão` : '');
 
@@ -172,7 +180,7 @@
     $('#o-bars').innerHTML = parts.map(([l, v]) => `<div class="br"><span>${l}</span><div class="t"><span style="width:${(v / max * 100).toFixed(1)}%"></span></div><b>${brl(v)}</b></div>`).join('');
 
     $('#s-cost').textContent = brl(r.cost);
-    $('#s-var').textContent = brl(r.channels[0].price);
+    $('#s-var').textContent = brl(S.job.materialOnly ? r.cost : r.channels[0].price);
     return r;
   }
 

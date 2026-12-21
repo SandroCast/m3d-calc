@@ -79,6 +79,8 @@
     perUnit.finishing = num(job.finishPerUnit);
     perUnit.packaging = num(job.packagingPerUnit);
     perUnit.extras = num(job.extrasPerUnit);
+    // "Preço de custo" (família e amigos): só filamento e energia, sem lucro.
+    if (job.materialOnly) Object.keys(perUnit).forEach((k) => { if (k !== 'material' && k !== 'energy') perUnit[k] = 0; });
     const total = Object.values(perUnit).reduce((a, b) => a + b, 0);
 
     return {
@@ -175,7 +177,18 @@
     const cost = prod.total;
     const taxPct = num(s.taxPct);
     const rnd = s.rounding || 'none';
-    const ch = s.channels || {};
+    let ch = s.channels || {};
+    let mkts = s.marketplaces || [];
+    // "Preço de custo": nenhum canal põe lucro; cada um só cobre filamento e energia
+    // (mais taxa do cartão, imposto e taxas dos marketplaces, para você receber o custo).
+    if (job.materialOnly) {
+      ch = {
+        varejo: { mode: 'margin', margin: 0, cardFeePct: ch.varejo && ch.varejo.cardFeePct },
+        atacado: { mode: 'margin', margin: 0, minQty: ch.atacado && ch.atacado.minQty },
+        lojista: { mode: 'margin', margin: 0, resaleMarkup: ch.lojista && ch.lojista.resaleMarkup },
+      };
+      mkts = mkts.map((mp) => Object.assign({}, mp, { mode: 'same' }));
+    }
     const out = [];
 
     const directFeePct = num(ch.varejo && ch.varejo.cardFeePct);
@@ -202,7 +215,7 @@
     // Marketplaces: embute as taxas para receber o mesmo líquido da venda direta,
     // ou para atingir a margem própria do canal.
     const netDirect = fV.net;
-    (s.marketplaces || []).forEach((mp) => {
+    mkts.forEach((mp) => {
       if (mp.enabled === false) return;
       // "same": recebe o mesmo líquido da venda direta.
       // "margin": líquido = custo + margem × preço → resolvemos somando a margem ao extraPct.

@@ -67,3 +67,11 @@ test('pagamento da máquina: valor investido ÷ (meses × horas/mês)', () => {
   const p = C.productionCost({ hours: 3, units: 1, printerId: 'u1', materials: [] }, s2);
   near(p.perUnit.depreciation, 10000 / (25 * 200) * 3, 1e-9);   // R$ 2/h × 3 h
 });
+
+test('preço de custo: só material + energia e nenhum canal tem lucro', () => {
+  const job = Object.assign(P.sampleJob(), { materialOnly: true });
+  const ss = Object.assign({}, s, { marketplaces: s.marketplaces.map((m) => m.kind === 'ml' ? Object.assign({}, m, { model: P.mlModel(m, 150) }) : m) });
+  const r = C.calculate(job, Object.assign({}, ss, { rounding: 'none' }));
+  near(r.cost, r.production.perUnit.material + r.production.perUnit.energy, 1e-9);
+  r.channels.forEach((c) => assert.ok(c.profit >= -0.01 && c.profit < 0.02, c.name + ' lucro ' + c.profit));
+});

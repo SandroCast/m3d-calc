@@ -66,6 +66,7 @@
             <label>Purga / torre (g)<input id="j-purge" type="number" inputmode="decimal" min="0" step="0.1"></label>
             <div class="addrow"><button type="button" class="ghost" id="addmat">+ Outra cor ou material</button></div>
           </div>
+          <label class="sw flag"><input type="checkbox" id="j-materialOnly"> <span><b>Preço de custo (família e amigos)</b><small>Cobra só o filamento e a energia gastos, sem lucro, máquina, mão de obra ou embalagem.</small></span></label>
         </fieldset>
 
         <fieldset>
@@ -83,10 +84,11 @@
 
       <aside class="out" id="out" aria-live="polite">
         <div class="key">
-          <span>Custo por peça</span>
+          <span id="o-label">Custo por peça</span>
           <strong id="o-cost">R$ 0,00</strong>
           <em id="o-meta"></em>
         </div>
+        <p class="mohint" id="o-mohint" hidden>Preço de custo: cobre só o que você gastou. Desmarque a opção para ver os preços de venda por canal.</p>
         <div class="cards" id="o-cards"></div>
         <div class="detail" id="o-detail"></div>
         <h2 class="h2">Para onde vai o custo</h2>
@@ -100,7 +102,7 @@
     </div>
     <div class="sticky" id="sticky">
       <div><small>Custo</small><b id="s-cost">—</b></div>
-      <div><small>Varejo</small><b id="s-var">—</b></div>
+      <div><small id="s-varl">Varejo</small><b id="s-var">—</b></div>
       <a href="#out" class="primary">Ver preços</a>
     </div>
   </section>

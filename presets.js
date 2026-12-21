@@ -135,7 +135,7 @@
       printerId: (s && s.printers[0] && s.printers[0].id) || '',
       materials: [{ materialId: (s && s.materials[0] && s.materials[0].id) || '', grams: '' }],
       purgeGrams: '', prepMin: 5, postMin: 5, packageGrams: '',
-      finishPerUnit: '', packagingPerUnit: '', extrasPerUnit: '', failurePct: '',
+      finishPerUnit: '', packagingPerUnit: '', extrasPerUnit: '', failurePct: '', materialOnly: false,
     };
   }
 
