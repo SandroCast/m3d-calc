@@ -267,6 +267,7 @@
     const res = { seconds: null, grams: null, meters: null, slicer: null, filamentType: null };
     let m;
     if (/BambuStudio|Bambu Studio/i.test(text)) res.slicer = 'Bambu Studio';
+    else if (/Snapmaker[ _]?Orca/i.test(text)) res.slicer = 'Snapmaker Orca';
     else if (/OrcaSlicer/i.test(text)) res.slicer = 'OrcaSlicer';
     else if (/PrusaSlicer/i.test(text)) res.slicer = 'PrusaSlicer';
     else if (/Cura_SteamEngine|;FLAVOR:/i.test(text)) res.slicer = 'Cura';
@@ -285,7 +286,17 @@
     else if ((m = text.match(/filament used \[mm\]\s*=\s*([\d.,\s]+)/i))) res.meters = m[1].split(',').reduce((a, b) => a + num(b), 0) / 1000;
     if (res.grams == null && res.meters != null) res.grams = r2(res.meters * 2.98); // PLA 1,75 mm ≈ 2,98 g/m
 
-    if ((m = text.match(/filament_type\s*=\s*([A-Za-z0-9+\-;]+)/i))) res.filamentType = m[1].split(';')[0];
+    if ((m = text.match(/filament_type\s*=\s*([^\n]+)/i))) res.filamentType = m[1].split(/[;,]/)[0].trim().replace(/"/g, '') || null;
+
+    // Multimaterial (vários cabeçotes / AMS / CFS): uma entrada por filamento usado.
+    const list = (re) => { const x = text.match(re); return x ? x[1].split(/[;,]/).map((v) => v.trim().replace(/"/g, '')) : []; };
+    let per = list(/^;\s*filament used \[g\]\s*=\s*([^\n]+)/im).map(num);
+    if (!per.length) per = list(/^;\s*filament used \[mm\]\s*=\s*([^\n]+)/im).map((v) => r2(num(v) / 1000 * 2.98));
+    if (!per.length && (m = text.match(/^;Filament used:\s*([^\n]+)/im))) per = m[1].split(',').map((v) => r2(num(v.replace(/m/i, '')) * 2.98));
+    const types = list(/^;\s*filament_type\s*=\s*([^\n]+)/im);
+    const colors = list(/^;\s*filament_colou?r\s*=\s*([^\n]+)/im);
+    res.filaments = per.map((g, i) => ({ slot: i + 1, grams: r2(g), type: types[i] || types[0] || null, color: /^#[0-9a-f]{6}/i.test(colors[i] || '') ? colors[i].slice(0, 7) : null }))
+      .filter((f) => f.grams > 0);
     return res;
   }
 

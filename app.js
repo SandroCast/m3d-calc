@@ -115,7 +115,7 @@
     const many = S.job.materials.length > 1;
     $('#mats').innerHTML = S.job.materials.map((m, i) => `
       <div class="mat" data-i="${i}">
-        <label>${many ? 'Material ' + (i + 1) : 'Filamento'}<select id="m-mat-${i}" data-f="materialId">${opts(m.materialId)}</select></label>
+        <label><span>${m.color ? `<i class="dot" style="background:${esc(m.color)}"></i>` : ''}${many ? (m.slot ? 'Cabeçote ' + m.slot : 'Material ' + (i + 1)) : 'Filamento'}</span><select id="m-mat-${i}" data-f="materialId">${opts(m.materialId)}</select></label>
         <label>Gramas<input id="m-g-${i}" data-f="grams" type="number" inputmode="decimal" min="0" step="0.1" value="${esc(m.grams)}"></label>
         ${many ? `<button type="button" class="icon" data-rm="${i}" aria-label="Remover material ${i + 1}">✕</button>` : '<span></span>'}
       </div>`).join('');
@@ -260,11 +260,16 @@
       const g = C.parseGcode(await readGcode(file));
       if (g.seconds == null && g.grams == null) { msg.textContent = 'Não achei tempo nem gramas neste arquivo. Preencha à mão.'; return; }
       if (g.seconds != null) { S.job.hours = Math.floor(g.seconds / 3600); S.job.minutes = Math.round((g.seconds % 3600) / 60); }
-      if (g.grams != null) S.job.materials[0].grams = +g.grams.toFixed(1);
+      const matFor = (type, fallback) => { const t = (type || '').toUpperCase(); const m = t && S.settings.materials.find((x) => x.name.toUpperCase().startsWith(t)); return m ? m.id : fallback; };
+      const base = S.job.materials[0]?.materialId || S.settings.materials[0]?.id || '';
+      if (g.filaments && g.filaments.length > 1) {
+        S.job.materials = g.filaments.map((f) => ({ materialId: matFor(f.type, base), grams: +f.grams.toFixed(1), color: f.color || '', slot: f.slot }));
+      } else {
+        if (g.grams != null) S.job.materials = [{ materialId: matFor(g.filamentType, base), grams: +g.grams.toFixed(1) }];
+      }
       if (!S.job.name) S.job.name = file.name.replace(/\.(gcode|gco|g|bgcode)$/i, '').replace(/[_-]+/g, ' ');
-      if (g.filamentType) { const m = S.settings.materials.find((x) => x.name.toUpperCase().startsWith(g.filamentType.toUpperCase())); if (m) S.job.materials[0].materialId = m.id; }
       fillJob(); update();
-      msg.textContent = `Importado${g.slicer ? ' do ' + g.slicer : ''}: ` + [g.seconds != null ? `${S.job.hours} h ${S.job.minutes} min` : '', g.grams != null ? `${g.grams.toFixed(1)} g` : ''].filter(Boolean).join(' · ');
+      msg.textContent = `Importado${g.slicer ? ' do ' + g.slicer : ''}: ` + [g.seconds != null ? `${S.job.hours} h ${S.job.minutes} min` : '', g.grams != null ? `${g.grams.toFixed(1)} g` : '', g.filaments && g.filaments.length > 1 ? `${g.filaments.length} filamentos` : ''].filter(Boolean).join(' · ');
     } catch (e) { msg.textContent = 'Não consegui ler o arquivo.'; }
   }
   $('#gfile').addEventListener('change', (e) => { importFile(e.target.files[0]); e.target.value = ''; });
