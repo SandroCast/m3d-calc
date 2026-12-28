@@ -73,7 +73,7 @@
   /* ---------- Cálculo ---------- */
   function engineSettings(job) {
     const s = S.settings;
-    const grams = (job.materials || []).reduce((a, m) => a + C.num(m.grams), 0) + C.num(job.purgeGrams);
+    const grams = (job.materials || []).reduce((a, m) => a + C.num(m.grams), 0) + (job.fromGcode ? 0 : C.num(job.purgeGrams));
     const unitGrams = grams / Math.max(1, C.num(job.units, 1));
     const pkg = C.num(job.packageGrams) || Math.round(unitGrams + 40);
     const mps = s.marketplaces.map((mp) => mp.kind === 'ml' ? Object.assign({}, mp, { model: P.mlModel(mp, pkg) }) : mp);
@@ -124,6 +124,9 @@
     fillPrinters();
     FIELDS.forEach((k) => { const el = $('#' + idOf(k)); if (el) el.value = S.job[k] ?? ''; });
     $('#j-materialOnly').checked = !!S.job.materialOnly;
+    // G-code importado: a purga/torre já vem somada nas gramas de cada filamento.
+    $('#j-purgeGrams').disabled = !!S.job.fromGcode; $('#purgehint').hidden = !S.job.fromGcode;
+    if (S.job.fromGcode) $('#j-purgeGrams').placeholder = 'incluída'; else $('#j-purgeGrams').placeholder = '';
     if (!S.settings.printers.some((p) => p.id === S.job.printerId)) S.job.printerId = S.settings.printers[0]?.id || '';
     $('#j-printer').value = S.job.printerId;
     renderMats();
@@ -267,6 +270,7 @@
       } else {
         if (g.grams != null) S.job.materials = [{ materialId: matFor(g.filamentType, base), grams: +g.grams.toFixed(1) }];
       }
+      if (g.grams != null || (g.filaments && g.filaments.length)) { S.job.fromGcode = true; S.job.purgeGrams = ''; }
       if (!S.job.name) S.job.name = file.name.replace(/\.(gcode|gco|g|bgcode)$/i, '').replace(/[_-]+/g, ' ');
       fillJob(); update();
       msg.textContent = `Importado${g.slicer ? ' do ' + g.slicer : ''}: ` + [g.seconds != null ? `${S.job.hours} h ${S.job.minutes} min` : '', g.grams != null ? `${g.grams.toFixed(1)} g` : '', g.filaments && g.filaments.length > 1 ? `${g.filaments.length} filamentos` : ''].filter(Boolean).join(' · ');

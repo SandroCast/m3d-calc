@@ -33,7 +33,7 @@
     // Material: gramas do modelo + suportes, mais purga/torre, mais perda geral do material (%)
     let material = 0, grams = 0;
     const mats = job.materials && job.materials.length ? job.materials : [];
-    const purge = num(job.purgeGrams);
+    const purge = job.fromGcode ? 0 : num(job.purgeGrams);
     mats.forEach((m, i) => {
       const mat = (s.materials || []).find((x) => x.id === m.materialId) || {};
       const g = num(m.grams) + (i === 0 ? purge : 0);

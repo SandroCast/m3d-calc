@@ -193,3 +193,4 @@ table.list{width:100%;border-collapse:collapse;font-size:15px}
 .key.mo{background:#ffe9a8}
 .mohint{margin:12px 0 0;color:var(--mute);font-size:15px}
 #o-cards[hidden],#o-detail[hidden]{display:none}
+input:disabled{background:#f1f1f3;color:#9a9aa3;cursor:not-allowed}

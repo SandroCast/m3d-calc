@@ -81,3 +81,9 @@ test('G-code multimaterial: um filamento por cabeçote usado', () => {
   assert.strictEqual(g.grams, 21.8);
   assert.deepStrictEqual(g.filaments.map((f) => [f.slot, f.grams, f.type, f.color]), [[1, 12.5, 'PLA', '#FF0000'], [2, 6.2, 'PETG', '#00FF00'], [4, 3.1, 'PLA', '#FFFFFF']]);
 });
+
+test('G-code importado ignora purga manual (já vem nas gramas)', () => {
+  const s = P.defaults(); const j = Object.assign(P.blankJob(s), { hours: 1, materials: [{ materialId: 'pla', grams: 100 }], purgeGrams: 50 });
+  const a = C.productionCost(j, s).perUnit.material, b = C.productionCost(Object.assign({}, j, { fromGcode: true }), s).perUnit.material;
+  assert.ok(a > b); assert.strictEqual(b, C.productionCost(Object.assign({}, j, { purgeGrams: 0 }), s).perUnit.material);
+});
