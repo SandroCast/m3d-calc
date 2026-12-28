@@ -214,3 +214,4 @@ a{color:var(--y)}
 .warn{background:color-mix(in srgb,var(--bad) 16%,var(--card))}
 .sw input,.flag input{accent-color:var(--y)}
 select option{background:var(--card);color:var(--ink)}
+#o-barsh[hidden]{display:none}

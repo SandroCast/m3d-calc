@@ -156,11 +156,14 @@
     persist();
     const r = compute(S.job);
     const p = r.production;
-    $('#o-cost').textContent = brl(r.cost);
+    // Sem tempo e sem gramas ainda não há peça: mostra zero em vez da mão de obra padrão (R$ 4,17).
+    const empty = !(p.hours > 0 || p.grams > 0);
+    $('#o-cost').textContent = brl(empty ? 0 : r.cost);
     const mo = !!S.job.materialOnly;
     $('#o-label').textContent = mo ? 'Cobrar por peça (material + energia)' : 'Custo por peça';
     $('.key').classList.toggle('mo', mo);
-    ['#o-cards', '#o-detail'].forEach((q) => { $(q).hidden = mo; });
+    ['#o-cards', '#o-detail'].forEach((q) => { $(q).hidden = mo || empty; });
+    $('#o-barsh').hidden = empty;
     $('#o-mohint').hidden = !mo;
     $('#s-varl').textContent = mo ? 'Cobrar' : 'Varejo';
     const h = Math.floor(p.hours), m = Math.round((p.hours - h) * 60);
@@ -180,10 +183,10 @@
 
     const parts = PARTS.map(([k, l]) => [l, p.perUnit[k] || 0]).filter((x) => x[1] > 0.004).sort((a, b) => b[1] - a[1]);
     const max = Math.max(...parts.map((x) => x[1]), 0.01);
-    $('#o-bars').innerHTML = parts.map(([l, v]) => `<div class="br"><span>${l}</span><div class="t"><span style="width:${(v / max * 100).toFixed(1)}%"></span></div><b>${brl(v)}</b></div>`).join('');
+    $('#o-bars').innerHTML = empty ? '' : parts.map(([l, v]) => `<div class="br"><span>${l}</span><div class="t"><span style="width:${(v / max * 100).toFixed(1)}%"></span></div><b>${brl(v)}</b></div>`).join('');
 
-    $('#s-cost').textContent = brl(r.cost);
-    $('#s-var').textContent = brl(S.job.materialOnly ? r.cost : r.channels[0].price);
+    $('#s-cost').textContent = brl(empty ? 0 : r.cost);
+    $('#s-var').textContent = brl(empty ? 0 : S.job.materialOnly ? r.cost : r.channels[0].price);
     return r;
   }
 
