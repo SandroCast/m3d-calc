@@ -96,9 +96,9 @@
   };
   const chStyle = (id) => {
     const mp = S.settings.marketplaces.find((m) => m.id === id);
-    if (id === 'varejo') return ['#2f6bff', '#fff', ICON.varejo];
-    if (id === 'atacado') return ['#5a6470', '#fff', ICON.atacado];
-    if (id === 'lojista') return ['#101418', '#fff', ICON.lojista];
+    if (id === 'varejo') return ['#3b82f6', '#fff', ICON.varejo];
+    if (id === 'atacado') return ['#0891b2', '#fff', ICON.atacado];
+    if (id === 'lojista') return ['#7c3aed', '#fff', ICON.lojista];
     if (mp && mp.kind === 'ml') return [mp.color || '#ffe600', '#101418', ICON.ml];
     return [(mp && mp.color) || '#ee4d2d', '#fff', ICON.shopee];
   };
