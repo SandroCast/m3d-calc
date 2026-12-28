@@ -387,6 +387,13 @@
   $('#cfg').addEventListener('change', (e) => {
     if (/^(printers|materials)\./.test(e.target.dataset.k || '')) { fillJob(); }
   });
+  // Onde um filamento está em uso: produtos salvos e a peça aberta em Calcular (se já tem gramas).
+  function materialUsers(id) {
+    const uses = (job) => ((job && job.materials) || []).some((m) => m.materialId === id);
+    const names = S.products.filter((p) => uses(p.job)).map((p) => `"${p.name}"`);
+    if (S.job.materials.some((m) => m.materialId === id && C.num(m.grams) > 0)) names.push('peça aberta em Calcular');
+    return names;
+  }
   $('#cfg').addEventListener('click', (e) => {
     const a = e.target.closest('[data-addrow]'), r = e.target.closest('[data-rmrow]');
     if (a) {
@@ -398,6 +405,16 @@
     if (r) {
       const [arr, i] = r.dataset.rmrow.split('.');
       if (arr !== 'fixedCosts' && get(arr).length <= 1) { toast('Mantenha pelo menos um item'); return; }
+      if (arr === 'materials') {
+        const id = get(arr)[+i].id, names = materialUsers(id);
+        if (names.length) {
+          toast(`"${get(arr)[+i].name}" está em uso em ${names.slice(0, 3).join(', ')}${names.length > 3 ? ` e mais ${names.length - 3}` : ''}. Troque o filamento ali antes de apagar.`);
+          return;
+        }
+        // Só pré-selecionado na peça em branco: passa para outro filamento, senão o custo do material viraria zero.
+        const other = get(arr).find((m) => m.id !== id);
+        S.job.materials.forEach((m) => { if (m.materialId === id) m.materialId = other.id; });
+      }
       const [item] = get(arr).splice(+i, 1); persist(); renderCfg(); fillJob();
       toast(`"${item.name}" removido`, () => { get(arr).splice(+i, 0, item); persist(); renderCfg(); fillJob(); });
     }
