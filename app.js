@@ -303,12 +303,24 @@
       }).join('') + '</tbody>';
   }
   $('#q').addEventListener('input', renderProducts);
+  const delDlg = $('#deldlg');
+  $('#dd-no').addEventListener('click', () => delDlg.close('no'));
+  $('#dd-ok').addEventListener('click', () => delDlg.close('ok'));
+  delDlg.addEventListener('click', (e) => { if (e.target === delDlg) delDlg.close('no'); }); // toque fora cancela
   $('#plist').addEventListener('click', (e) => {
     const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
     if (o) { const p = S.products.find((x) => x.id === o.dataset.open); S.job = JSON.parse(JSON.stringify(p.job)); fillJob(); update(); location.hash = 'calcular'; }
     if (d) {
-      const i = S.products.findIndex((x) => x.id === d.dataset.del); const [p] = S.products.splice(i, 1);
-      persist(); renderProducts(); toast(`"${p.name}" excluído`, () => { S.products.splice(i, 0, p); persist(); renderProducts(); });
+      const p0 = S.products.find((x) => x.id === d.dataset.del); if (!p0) return;
+      // Pergunta antes de excluir: um toque sem querer no ✕ não apaga o produto.
+      $('#dd-name').textContent = p0.name || 'este produto';
+      delDlg.returnValue = ''; delDlg.showModal(); $('#dd-no').focus();
+      delDlg.onclose = () => {
+        if (delDlg.returnValue !== 'ok') { d.focus(); return; }
+        const i = S.products.findIndex((x) => x.id === p0.id); if (i < 0) return;
+        const [p] = S.products.splice(i, 1);
+        persist(); renderProducts(); toast(`"${p.name}" excluído`, () => { S.products.splice(i, 0, p); persist(); renderProducts(); });
+      };
     }
   });
 
@@ -319,7 +331,7 @@
   const inp = (path, label, o = {}) => `<label>${label}<input id="${fid(path)}" data-k="${path}" type="${o.text ? 'text' : 'number'}" ${o.text ? '' : 'inputmode="decimal" step="any"'} value="${esc(get(path) ?? '')}"${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}>${o.help ? `<small>${o.help}</small>` : ''}</label>`;
   const sel = (path, label, opts, help) => `<label>${label}<select id="${fid(path)}" data-k="${path}">${opts.map(([v, t]) => `<option value="${esc(v)}"${String(get(path)) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select>${help ? `<small>${help}</small>` : ''}</label>`;
   const table = (arr, cols, add) => `<div class="scroll"><table class="ed"><thead><tr>${cols.map((c) => `<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>` +
-    get(arr).map((_, i) => `<tr>${cols.map(([k, l, t]) => `<td data-l="${esc(l)}"><input id="${fid(`${arr}.${i}.${k}`)}" data-k="${arr}.${i}.${k}" aria-label="${esc(l)} ${i + 1}" type="${t || 'number'}" ${t ? '' : 'inputmode="decimal" step="any"'} value="${esc(get(`${arr}.${i}.${k}`) ?? '')}"></td>`).join('')}<td class="r"><button type="button" class="icon" data-rmrow="${arr}.${i}" aria-label="Remover linha ${i + 1}">✕</button></td></tr>`).join('') +
+    get(arr).map((_, i) => `<tr>${cols.map(([k, l, t]) => `<td data-l="${esc(l)}"><input id="${fid(`${arr}.${i}.${k}`)}" data-k="${arr}.${i}.${k}" aria-label="${esc(l)} ${i + 1}" type="${t || 'number'}" ${t ? '' : 'inputmode="decimal" step="any"'} value="${esc(get(`${arr}.${i}.${k}`) ?? '')}"></td>`).join('')}<td class="r"><div class="rowbtns"><button type="button" class="icon mv" data-mv="${arr}.${i}.-1" aria-label="Subir linha ${i + 1}"${i === 0 ? ' disabled' : ''}>↑</button><button type="button" class="icon mv" data-mv="${arr}.${i}.1" aria-label="Descer linha ${i + 1}"${i === get(arr).length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="icon" data-rmrow="${arr}.${i}" aria-label="Remover linha ${i + 1}">✕</button></div></td></tr>`).join('') +
     `</tbody></table></div><button type="button" class="ghost" data-addrow="${arr}">${add}</button>`;
   const modeOpts = [['margin', 'Margem sobre o preço'], ['markup', 'Markup sobre o custo']];
 
@@ -397,7 +409,17 @@
     return names;
   }
   $('#cfg').addEventListener('click', (e) => {
-    const a = e.target.closest('[data-addrow]'), r = e.target.closest('[data-rmrow]');
+    const a = e.target.closest('[data-addrow]'), r = e.target.closest('[data-rmrow]'), mv = e.target.closest('[data-mv]');
+    if (mv) {
+      // Setas: troca a linha com a de cima ou a de baixo, na ordem que a pessoa quiser.
+      const [arr, i, d] = mv.dataset.mv.split('.'), list = get(arr), from = +i, to = from + +d;
+      if (to < 0 || to >= list.length) return;
+      [list[from], list[to]] = [list[to], list[from]];
+      persist(); renderCfg(); fillJob(); update();
+      const btn = $(`[data-mv="${arr}.${to}.${d}"]`);
+      (btn && !btn.disabled ? btn : $(`[data-mv="${arr}.${to}.${-d}"]`))?.focus();
+      return;
+    }
     if (a) {
       const arr = a.dataset.addrow;
       const row = { printers: { id: uid(), name: 'Nova impressora', watts: 100, price: 2000, paybackMonths: 24, hoursMonth: 200, maintPerHour: 0.3 }, materials: { id: uid(), name: 'Novo material', pricePerKg: 100, wastePct: 5 }, fixedCosts: { name: 'Nova despesa', value: 0 } }[arr];

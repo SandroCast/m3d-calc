@@ -215,3 +215,14 @@ a{color:var(--y)}
 .sw input,.flag input{accent-color:var(--y)}
 select option{background:var(--card);color:var(--ink)}
 #o-barsh[hidden]{display:none}
+
+/* Setas para reordenar as listas da Minha oficina */
+.rowbtns{display:flex;gap:4px;justify-content:flex-end}
+.ed td.r{width:auto;white-space:nowrap}
+.icon.mv{min-width:40px;font-size:18px;font-weight:800}
+.icon:disabled{opacity:.3;cursor:default}
+@media (max-width:600px){
+  .ed td:first-child{padding-right:150px}
+  .ed td.r{top:12px;right:10px}
+  .rowbtns .icon{min-width:42px;min-height:42px}
+}
