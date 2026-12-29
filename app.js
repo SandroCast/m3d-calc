@@ -285,7 +285,10 @@
       }
       if (g.grams != null || (g.filaments && g.filaments.length)) { S.job.fromGcode = true; S.job.purgeGrams = ''; }
       if (g.objects) S.job.units = g.objects; // achou os objetos da mesa: preenche "Peças por impressão"; se não achar, fica como está
-      if (!S.job.name) S.job.name = file.name.replace(/\.(gcode|gco|g|bgcode)$/i, '').replace(/[_-]+/g, ' ');
+      // Nome: vem do arquivo quando o campo está vazio ou ainda tem o nome do G-code anterior.
+      // Se a pessoa digitou um nome, ele fica.
+      const fileName = file.name.replace(/\.(gcode|gco|g|bgcode)$/i, '').replace(/[_-]+/g, ' ').trim();
+      if (!S.job.name || S.job.name === S.job.gcodeName) { S.job.name = fileName; S.job.gcodeName = fileName; }
       fillJob(); update();
       msg.textContent = `Importado${g.slicer ? ' do ' + g.slicer : ''}: ` + [g.seconds != null ? `${S.job.hours} h ${S.job.minutes} min` : '', g.grams != null ? `${g.grams.toFixed(1)} g` : '', g.filaments && g.filaments.length > 1 ? `${g.filaments.length} filamentos` : '', g.objects ? `${g.objects} ${g.objects > 1 ? 'peças' : 'peça'} na mesa` : ''].filter(Boolean).join(' · ');
     } catch (e) { msg.textContent = 'Não consegui ler o arquivo.'; }
