@@ -16,7 +16,7 @@ os valores padrão em `presets.js`, e a interface em `index.html` + `app.js` + `
 ## Rodar
 ```bash
 npm start      # serve em http://localhost:5173
-npm test       # testes do motor (node --test)
+npm test       # testes do motor e da sincronização (node --test)
 ```
 
 ## Como o custo é calculado (por peça)
@@ -56,7 +56,8 @@ impostos → ~R$ 1,05 com impostos, DAS MEI 2026 R$ 82,05, manutenção ~R$ 0,40
 
 ## Login e sincronização (Firebase)
 - Projeto Firebase: `m3d-calc` (plano gratuito Spark). Site: https://m3d-calc.web.app
-- `cloud.js`: login com Google e Firestore. Sem login, tudo fica só no aparelho, como antes.
+- `cloud.js`: login com Google e Firestore. Sem login, tudo fica só no aparelho e nunca sobe para a conta.
+- Ao entrar, os dados da conta substituem os do aparelho. Conta nova começa com a oficina padrão e sem produtos.
 - Dados: `users/{uid}` guarda as configurações da oficina; `users/{uid}/products/{id}` guarda os produtos.
 - `firestore.rules`: cada pessoa só lê e escreve os próprios dados; todo o resto é bloqueado.
 - A chave `apiKey` em `cloud.js` é pública por design do Firebase; quem protege os dados são as regras.

@@ -234,8 +234,9 @@
     const name = (S.job.name || '').trim() || 'Peça sem nome';
     const ex = S.products.find((p) => p.name.toLowerCase() === name.toLowerCase());
     const job = JSON.parse(JSON.stringify(S.job)); job.name = name;
-    if (ex) { const prev = ex.job; ex.job = job; ex.savedAt = Date.now(); persist(); toast('Produto atualizado', () => { ex.job = prev; persist(); renderProducts(); }); }
-    else { const p = { id: uid(), name, job, savedAt: Date.now() }; S.products.unshift(p); persist(); toast('Produto salvo', () => { S.products = S.products.filter((x) => x !== p); persist(); renderProducts(); }); }
+    const where = window.M3DApp.signedIn ? '' : ' só neste aparelho. Para guardar na sua conta, entre com Google antes de salvar.';
+    if (ex) { const prev = ex.job; ex.job = job; ex.savedAt = Date.now(); persist(); toast('Produto atualizado' + where, () => { ex.job = prev; persist(); renderProducts(); }); }
+    else { const p = { id: uid(), name, job, savedAt: Date.now() }; S.products.unshift(p); persist(); toast('Produto salvo' + where, () => { S.products = S.products.filter((x) => x !== p); persist(); renderProducts(); }); }
     renderProducts();
   });
   $('#newjob').addEventListener('click', () => {
@@ -476,6 +477,7 @@
 
   // Ponte para cloud.js (e, no futuro, para o app mobile).
   window.M3DApp = {
+    signedIn: false,
     state: () => S,
     toast: (m) => toast(m),
     onChange: (f) => listeners.push(f),
