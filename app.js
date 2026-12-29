@@ -124,6 +124,7 @@
     fillPrinters();
     FIELDS.forEach((k) => { const el = $('#' + idOf(k)); if (el) el.value = S.job[k] ?? ''; });
     $('#j-materialOnly').checked = !!S.job.materialOnly;
+    $('#j-chargeMachine').checked = !S.job.noMachine;
     // G-code importado: a purga/torre já vem somada nas gramas de cada filamento.
     $('#j-purgeGrams').disabled = !!S.job.fromGcode; $('#purgehint').hidden = !S.job.fromGcode;
     if (S.job.fromGcode) $('#j-purgeGrams').placeholder = 'incluída'; else $('#j-purgeGrams').placeholder = '';
@@ -136,6 +137,7 @@
     const t = e.target, row = t.closest('.mat');
     if (row) S.job.materials[+row.dataset.i][t.dataset.f] = t.value;
     else if (t.id === 'j-materialOnly') S.job.materialOnly = t.checked;
+    else if (t.id === 'j-chargeMachine') S.job.noMachine = !t.checked;
     else { const k = FIELDS.find((f) => idOf(f) === t.id); if (k) S.job[k] = t.value; }
     update();
   });
@@ -160,6 +162,8 @@
     const empty = !(p.hours > 0 || p.grams > 0);
     $('#o-cost').textContent = brl(empty ? 0 : r.cost);
     const mo = !!S.job.materialOnly;
+    // No preço de custo a máquina já fica de fora: a opção da máquina não faz efeito.
+    $('#j-chargeMachine').disabled = mo; $('#f-machine').classList.toggle('off', mo);
     $('#o-label').textContent = mo ? 'Cobrar por peça (material + energia)' : 'Custo por peça';
     $('.key').classList.toggle('mo', mo);
     ['#o-cards', '#o-detail'].forEach((q) => { $(q).hidden = mo || empty; });

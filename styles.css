@@ -226,3 +226,5 @@ select option{background:var(--card);color:var(--ink)}
   .ed td.r{top:12px;right:10px}
   .rowbtns .icon{min-width:42px;min-height:42px}
 }
+.flag + .flag{margin-top:10px}
+.flag.off{opacity:.5;cursor:default}
