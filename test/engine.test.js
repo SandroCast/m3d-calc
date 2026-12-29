@@ -87,3 +87,11 @@ test('G-code importado ignora purga manual (já vem nas gramas)', () => {
   const a = C.productionCost(j, s).perUnit.material, b = C.productionCost(Object.assign({}, j, { fromGcode: true }), s).perUnit.material;
   assert.ok(a > b); assert.strictEqual(b, C.productionCost(Object.assign({}, j, { purgeGrams: 0 }), s).perUnit.material);
 });
+
+test('G-code: conta as peças da mesa (Orca/Klipper, Bambu, Prusa, Cura)', () => {
+  assert.strictEqual(C.parseGcode('EXCLUDE_OBJECT_DEFINE NAME=chaveiro.stl_id_0_copy_0 CENTER=1,2\nEXCLUDE_OBJECT_DEFINE NAME=chaveiro.stl_id_0_copy_1 CENTER=3,4\nEXCLUDE_OBJECT_DEFINE NAME=chaveiro.stl_id_0_copy_2\nEXCLUDE_OBJECT_START NAME=chaveiro.stl_id_0_copy_0\nEXCLUDE_OBJECT_START NAME=chaveiro.stl_id_0_copy_0').objects, 3);
+  assert.strictEqual(C.parseGcode('; start printing object, unique label id: 15\n; start printing object, unique label id: 16\n; start printing object, unique label id: 15').objects, 2);
+  assert.strictEqual(C.parseGcode('M486 S0\nM486 S1\nM486 S-1\nM486 S0\nM486 S1').objects, 2);
+  assert.strictEqual(C.parseGcode(';MESH:a.stl\n;MESH:NONMESH\n;MESH:b.stl\n;MESH:a.stl').objects, 2);
+  assert.strictEqual(C.parseGcode(';TIME:60\n;Filament used: 1m').objects, null);
+});

@@ -275,9 +275,10 @@
         if (g.grams != null) S.job.materials = [{ materialId: matFor(g.filamentType, base), grams: +g.grams.toFixed(1) }];
       }
       if (g.grams != null || (g.filaments && g.filaments.length)) { S.job.fromGcode = true; S.job.purgeGrams = ''; }
+      if (g.objects) S.job.units = g.objects; // achou os objetos da mesa: preenche "Peças por impressão"; se não achar, fica como está
       if (!S.job.name) S.job.name = file.name.replace(/\.(gcode|gco|g|bgcode)$/i, '').replace(/[_-]+/g, ' ');
       fillJob(); update();
-      msg.textContent = `Importado${g.slicer ? ' do ' + g.slicer : ''}: ` + [g.seconds != null ? `${S.job.hours} h ${S.job.minutes} min` : '', g.grams != null ? `${g.grams.toFixed(1)} g` : '', g.filaments && g.filaments.length > 1 ? `${g.filaments.length} filamentos` : ''].filter(Boolean).join(' · ');
+      msg.textContent = `Importado${g.slicer ? ' do ' + g.slicer : ''}: ` + [g.seconds != null ? `${S.job.hours} h ${S.job.minutes} min` : '', g.grams != null ? `${g.grams.toFixed(1)} g` : '', g.filaments && g.filaments.length > 1 ? `${g.filaments.length} filamentos` : '', g.objects ? `${g.objects} ${g.objects > 1 ? 'peças' : 'peça'} na mesa` : ''].filter(Boolean).join(' · ');
     } catch (e) { msg.textContent = 'Não consegui ler o arquivo.'; }
   }
   $('#gfile').addEventListener('change', (e) => { importFile(e.target.files[0]); e.target.value = ''; });

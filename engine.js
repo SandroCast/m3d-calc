@@ -288,6 +288,17 @@
 
     if ((m = text.match(/filament_type\s*=\s*([^\n]+)/i))) res.filamentType = m[1].split(/[;,]/)[0].trim().replace(/"/g, '') || null;
 
+    // Quantidade de peças na mesa: cada fatiador marca os objetos de um jeito.
+    const distinct = (re, skip) => { const set = new Set(); let x; re.lastIndex = 0; while ((x = re.exec(text))) { const k = x[1].trim(); if (k && !(skip && skip.test(k))) set.add(k); } return set.size; };
+    res.objects = Math.max(
+      distinct(/^EXCLUDE_OBJECT_DEFINE\s+NAME=("[^"]*"|\S+)/gim),              // Orca, Snapmaker Orca, Prusa (Klipper)
+      distinct(/^M486\s+A"?([^"\n]+)"?/gim),                                    // PrusaSlicer (nomes)
+      distinct(/^M486\s+S(\d+)/gim, /^-1$/),                                     // PrusaSlicer / Marlin (índices)
+      distinct(/^;\s*start printing object, unique label id:\s*(\d+)/gim),      // Bambu Studio
+      distinct(/^;\s*printing object\s+(.+)$/gim),                                // Orca / Prusa (comentários)
+      distinct(/^;MESH:(.+)$/gm, /^NONMESH$/i)                                     // Cura
+    ) || null;
+
     // Multimaterial (vários cabeçotes / AMS / CFS): uma entrada por filamento usado.
     const list = (re) => { const x = text.match(re); return x ? x[1].split(/[;,]/).map((v) => v.trim().replace(/"/g, '')) : []; };
     let per = list(/^;\s*filament used \[g\]\s*=\s*([^\n]+)/im).map(num);
