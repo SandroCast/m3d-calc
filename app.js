@@ -303,24 +303,27 @@
       }).join('') + '</tbody>';
   }
   $('#q').addEventListener('input', renderProducts);
+  // Janela de confirmação para excluir (produtos e listas da Minha oficina).
   const delDlg = $('#deldlg');
   $('#dd-no').addEventListener('click', () => delDlg.close('no'));
   $('#dd-ok').addEventListener('click', () => delDlg.close('ok'));
   delDlg.addEventListener('click', (e) => { if (e.target === delDlg) delDlg.close('no'); }); // toque fora cancela
+  function confirmDel({ title, pre, name, msg, ok }, origin, onYes) {
+    $('#dd-t').textContent = title; $('#dd-pre').textContent = pre; $('#dd-name').textContent = name; $('#dd-msg').textContent = msg; $('#dd-ok').textContent = ok;
+    delDlg.returnValue = ''; delDlg.showModal(); $('#dd-no').focus();
+    delDlg.onclose = () => { if (delDlg.returnValue === 'ok') onYes(); else origin?.focus(); };
+  }
   $('#plist').addEventListener('click', (e) => {
     const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
     if (o) { const p = S.products.find((x) => x.id === o.dataset.open); S.job = JSON.parse(JSON.stringify(p.job)); fillJob(); update(); location.hash = 'calcular'; }
     if (d) {
       const p0 = S.products.find((x) => x.id === d.dataset.del); if (!p0) return;
       // Pergunta antes de excluir: um toque sem querer no ✕ não apaga o produto.
-      $('#dd-name').textContent = p0.name || 'este produto';
-      delDlg.returnValue = ''; delDlg.showModal(); $('#dd-no').focus();
-      delDlg.onclose = () => {
-        if (delDlg.returnValue !== 'ok') { d.focus(); return; }
+      confirmDel({ title: 'Excluir produto?', pre: 'O produto', name: p0.name || 'sem nome', msg: 'vai sair da sua lista de produtos salvos.', ok: 'Sim, excluir' }, d, () => {
         const i = S.products.findIndex((x) => x.id === p0.id); if (i < 0) return;
         const [p] = S.products.splice(i, 1);
         persist(); renderProducts(); toast(`"${p.name}" excluído`, () => { S.products.splice(i, 0, p); persist(); renderProducts(); });
-      };
+      });
     }
   });
 
@@ -435,12 +438,19 @@
           toast(`"${get(arr)[+i].name}" está em uso em ${names.slice(0, 3).join(', ')}${names.length > 3 ? ` e mais ${names.length - 3}` : ''}. Troque o filamento ali antes de apagar.`);
           return;
         }
-        // Só pré-selecionado na peça em branco: passa para outro filamento, senão o custo do material viraria zero.
-        const other = get(arr).find((m) => m.id !== id);
-        S.job.materials.forEach((m) => { if (m.materialId === id) m.materialId = other.id; });
       }
-      const [item] = get(arr).splice(+i, 1); persist(); renderCfg(); fillJob();
-      toast(`"${item.name}" removido`, () => { get(arr).splice(+i, 0, item); persist(); renderCfg(); fillJob(); });
+      const it = get(arr)[+i];
+      const kind = { printers: ['Excluir impressora?', 'A impressora', 'vai sair da sua oficina.'], materials: ['Excluir material?', 'O material', 'vai sair da sua oficina.'], fixedCosts: ['Excluir despesa?', 'A despesa', 'vai sair dos custos fixos mensais.'] }[arr];
+      confirmDel({ title: kind[0], pre: kind[1], name: it.name || 'sem nome', msg: kind[2], ok: 'Sim, excluir' }, r, () => {
+        const j = get(arr).indexOf(it); if (j < 0) return;
+        if (arr === 'materials') {
+          // Só pré-selecionado na peça em branco: passa para outro filamento, senão o custo do material viraria zero.
+          const other = get(arr).find((m) => m.id !== it.id);
+          S.job.materials.forEach((m) => { if (m.materialId === it.id) m.materialId = other.id; });
+        }
+        const [item] = get(arr).splice(j, 1); persist(); renderCfg(); fillJob();
+        toast(`"${item.name}" removido`, () => { get(arr).splice(j, 0, item); persist(); renderCfg(); fillJob(); });
+      });
     }
   });
   $$('.jump a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); document.getElementById(a.dataset.j)?.scrollIntoView({ block: 'start' }); }));
