@@ -61,9 +61,9 @@
     // Manutenção: bicos, placas, correias etc. (R$/hora de impressão)
     const maintenance = num(printer.maintPerHour) * hours;
 
-    // Opção "Cobrar a máquina" desmarcada (máquina já paga): sai só o pagamento da impressora;
-    // manutenção e energia continuam no custo.
-    if (job.noMachine) depreciation = 0;
+    // Impressora marcada como já paga (opção "Cobrar a máquina" desmarcada para ela):
+    // sai só o pagamento; manutenção e energia continuam no custo.
+    if (printer.paid) depreciation = 0;
 
     // Custos fixos do mês rateados pelas horas de máquina no mês
     const fixedMonthly = (s.fixedCosts || []).reduce((a, c) => a + num(c.value), 0);

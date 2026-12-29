@@ -96,9 +96,11 @@ test('G-code: conta as peças da mesa (Orca/Klipper, Bambu, Prusa, Cura)', () =>
   assert.strictEqual(C.parseGcode(';TIME:60\n;Filament used: 1m').objects, null);
 });
 
-test('opção sem a máquina tira só o pagamento; manutenção e energia ficam', () => {
+test('impressora já paga: tira só o pagamento dela; manutenção e energia ficam', () => {
   const s = P.defaults(); const j = Object.assign(P.blankJob(s), { printerId: 'u1', hours: 3, materials: [{ materialId: 'pla', grams: 50 }] });
-  const a = C.productionCost(j, s), b = C.productionCost(Object.assign({}, j, { noMachine: true }), s);
+  const s2 = Object.assign({}, s, { printers: s.printers.map((p) => p.id === 'u1' ? Object.assign({}, p, { paid: true }) : p) });
+  const a = C.productionCost(j, s), b = C.productionCost(j, s2);
+  assert.ok(C.productionCost(Object.assign({}, j, { printerId: 'crhi' }), s2).perUnit.depreciation > 0); // outra impressora continua cobrando
   assert.ok(a.perUnit.depreciation > 0 && a.perUnit.maintenance > 0);
   assert.strictEqual(b.perUnit.depreciation, 0); assert.strictEqual(b.perUnit.maintenance, a.perUnit.maintenance);
   assert.strictEqual(b.perUnit.energy, a.perUnit.energy);

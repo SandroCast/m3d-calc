@@ -124,7 +124,7 @@
     fillPrinters();
     FIELDS.forEach((k) => { const el = $('#' + idOf(k)); if (el) el.value = S.job[k] ?? ''; });
     $('#j-materialOnly').checked = !!S.job.materialOnly;
-    $('#j-chargeMachine').checked = !S.job.noMachine;
+
     // G-code importado: a purga/torre já vem somada nas gramas de cada filamento.
     $('#j-purgeGrams').disabled = !!S.job.fromGcode; $('#purgehint').hidden = !S.job.fromGcode;
     if (S.job.fromGcode) $('#j-purgeGrams').placeholder = 'incluída'; else $('#j-purgeGrams').placeholder = '';
@@ -137,7 +137,7 @@
     const t = e.target, row = t.closest('.mat');
     if (row) S.job.materials[+row.dataset.i][t.dataset.f] = t.value;
     else if (t.id === 'j-materialOnly') S.job.materialOnly = t.checked;
-    else if (t.id === 'j-chargeMachine') S.job.noMachine = !t.checked;
+    else if (t.id === 'j-chargeMachine') { const pr = curPrinter(); if (pr) { if (t.checked) delete pr.paid; else pr.paid = true; } } // fica salvo na impressora (e na conta)
     else { const k = FIELDS.find((f) => idOf(f) === t.id); if (k) S.job[k] = t.value; }
     update();
   });
@@ -154,6 +154,7 @@
   /* ---------- Resultado ---------- */
   const PARTS = [['material', 'Material'], ['labor', 'Mão de obra'], ['depreciation', 'Pagamento da máquina'], ['overhead', 'Custos fixos'], ['failure', 'Falhas'], ['maintenance', 'Manutenção'], ['energy', 'Energia'], ['finishing', 'Acabamento'], ['packaging', 'Embalagem'], ['extras', 'Peças extras']];
 
+  const curPrinter = () => S.settings.printers.find((p) => p.id === S.job.printerId) || S.settings.printers[0];
   function update() {
     persist();
     const r = compute(S.job);
@@ -163,6 +164,10 @@
     $('#o-cost').textContent = brl(empty ? 0 : r.cost);
     const mo = !!S.job.materialOnly;
     // No preço de custo a máquina já fica de fora: a opção da máquina não faz efeito.
+    // A opção "Cobrar a máquina" vale para a impressora escolhida: cada uma guarda se já está paga.
+    const pr = curPrinter();
+    $('#j-chargeMachine').checked = !(pr && pr.paid);
+    $('#f-machine b').textContent = pr ? `Cobrar a máquina (${pr.name})` : 'Cobrar a máquina';
     $('#j-chargeMachine').disabled = mo; $('#f-machine').classList.toggle('off', mo);
     $('#o-label').textContent = mo ? 'Cobrar por peça (material + energia)' : 'Custo por peça';
     $('.key').classList.toggle('mo', mo);
